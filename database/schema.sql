@@ -1,4 +1,4 @@
-CREATE TABLE USERS (
+ CREATE TABLE USERS (
     user_id_ INT IDENTITY(1,1) PRIMARY KEY,
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(50) NOT NULL,
@@ -118,7 +118,7 @@ CREATE TABLE GRADES (
     CONSTRAINT CK_Grades_Final CHECK (final_score BETWEEN 0 AND 100),
     CONSTRAINT CK_Grades_Average CHECK (average_score BETWEEN 0 AND 100),
     CONSTRAINT CK_Grades_Letter
-        CHECK (letter_grade IN ('AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FF')),
+        CHECK (letter_grade IN ('AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF')),
     CONSTRAINT CK_Grades_PassStatus
         CHECK (pass_status IN ('Passed', 'Failed'))
 );
