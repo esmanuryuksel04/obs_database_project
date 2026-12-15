@@ -10,20 +10,25 @@ st.set_page_config(page_title="OBS - Ogrenci Bilgi Sistemi", layout="wide")
 
 def login_user(email, password):
     df = run_query(
-        "SELECT user_id, email, role FROM USERS WHERE email = ? AND password_hash = ?",
+        "SELECT user_id_, email, role_ FROM USERS WHERE email = ? AND password_hash = ?",
         (email, password),
     )
     if df.empty:
         return None
 
-    user = df.iloc[0].to_dict()
-    user["profile_id"] = None
-    user["full_name"] = user["email"]
+    row = df.iloc[0]
+    user = {
+        "user_id": int(row["user_id_"]),
+        "email": row["email"],
+        "role": row["role_"],
+        "profile_id": None,
+        "full_name": row["email"],
+    }
 
     if user["role"] == "student":
         stu = run_query(
-            "SELECT student_id, first_name, last_name, student_number FROM STUDENTS WHERE user_id = ?",
-            (int(user["user_id"]),),
+            "SELECT student_id, first_name, last_name, student_number FROM STUDENTS WHERE user_id_ = ?",
+            (user["user_id"],),
         )
         if not stu.empty:
             user["profile_id"] = int(stu.iloc[0]["student_id"])
@@ -32,8 +37,8 @@ def login_user(email, password):
 
     elif user["role"] == "instructor":
         ins = run_query(
-            "SELECT instructor_id, title, first_name, last_name FROM INSTRUCTORS WHERE user_id = ?",
-            (int(user["user_id"]),),
+            "SELECT instructor_id, title, first_name, last_name FROM INSTRUCTORS WHERE user_id_ = ?",
+            (user["user_id"],),
         )
         if not ins.empty:
             user["profile_id"] = int(ins.iloc[0]["instructor_id"])
