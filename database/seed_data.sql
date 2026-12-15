@@ -1,18 +1,6 @@
 
 
     ------------------------------------------------
-    -- 1. GRADES CHECK CONSTRAINT DÜZELT
-    ------------------------------------------------
-
-    ALTER TABLE GRADES
-    DROP CONSTRAINT CK_Grades_Letter;
-
-    ALTER TABLE GRADES
-    ADD CONSTRAINT CK_Grades_Letter
-    CHECK (letter_grade IN
-    ('AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'));
-
-    ------------------------------------------------
     -- 2. DEPARTMENTS
     ------------------------------------------------
 
