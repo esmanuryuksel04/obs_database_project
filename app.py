@@ -5,7 +5,11 @@ from modules.ders_kayit.page import render_ders_kayit_page
 from modules.not_giris.page import render_not_giris_page
 from modules.transkript.page import render_transkript_page, render_rapor_page
 
-st.set_page_config(page_title="OBS - Ogrenci Bilgi Sistemi", layout="wide")
+st.set_page_config(
+    page_title="SIS - Student Information System",
+    page_icon="🎓",
+    layout="wide",
+)
 
 
 def login_user(email, password):
@@ -49,58 +53,81 @@ def login_user(email, password):
 
 
 def show_login_page():
-    st.title("Ogrenci Bilgi Sistemi (OBS)")
-    st.subheader("Giris Yap")
+    st.markdown("<br>", unsafe_allow_html=True)
+    _, center_col, _ = st.columns([1, 1.2, 1])
 
-    with st.form("login_form"):
-        email = st.text_input("E-posta")
-        password = st.text_input("Sifre", type="password")
-        submitted = st.form_submit_button("Giris")
+    with center_col:
+        st.markdown("## 🎓 Student Information System")
+        st.caption("Academic Portal — Please sign in with your institutional credentials.")
 
-    if submitted:
-        try:
-            user = login_user(email.strip(), password)
-            if user:
-                st.session_state["user"] = user
-                st.rerun()
-            else:
-                st.error("E-posta veya sifre hatali.")
-        except Exception as e:
-            st.error(f"Veritabani baglanti hatasi: {e}")
+        with st.form("login_form"):
+            email = st.text_input("Email", placeholder="name@uni.edu")
+            password = st.text_input("Password", type="password", placeholder="••••••••")
+            submitted = st.form_submit_button("Sign In", type="primary", use_container_width=True)
+
+        if submitted:
+            try:
+                user = login_user(email.strip(), password)
+                if user:
+                    st.session_state["user"] = user
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+            except Exception as e:
+                st.error(f"Database connection error: {e}")
+
+        with st.expander("Demo Accounts (Quick Reference)"):
+            st.markdown(
+                """
+                * **Instructor:** `ayse.yilmaz@uni.edu` (check `seed_data.sql` for password)
+                * **Student / Admin:** Use credentials defined in `database/seed_data.sql`
+                """
+            )
 
 
-# ---- ANA AKIS ----
+# ---- MAIN FLOW ----
 if "user" not in st.session_state:
     show_login_page()
 else:
     user = st.session_state["user"]
     role = user["role"]
 
-    st.sidebar.title("OBS Menusu")
-    st.sidebar.write(f"**{user['full_name']}**")
-    st.sidebar.caption(f"Rol: {role.upper()}")
+    role_badges = {
+        "admin": "🛠️ ADMINISTRATOR",
+        "instructor": "👨‍🏫 INSTRUCTOR",
+        "student": "🎓 STUDENT",
+    }
+
+    st.sidebar.title("🎓 SIS Portal")
+    st.sidebar.divider()
+    st.sidebar.markdown(f"### {user['full_name']}")
+    st.sidebar.caption(role_badges.get(role, role.upper()))
+    if user.get("student_number"):
+        st.sidebar.caption(f"Student No: **{user['student_number']}**")
+    st.sidebar.divider()
 
     if role == "admin":
         pages = {
-            "Admin Paneli": render_admin_page,
-            "Ders Basari Raporlari": render_rapor_page,
+            "Admin Panel": render_admin_page,
+            "Course Performance Reports": render_rapor_page,
         }
     elif role == "student":
         pages = {
-            "Ders Kayit": render_ders_kayit_page,
-            "Transkript & Notlarim": render_transkript_page,
+            "Course Registration": render_ders_kayit_page,
+            "Transcript & Grades": render_transkript_page,
         }
     elif role == "instructor":
         pages = {
-            "Not Girisi": render_not_giris_page,
-            "Ders Basari Raporlari": render_rapor_page,
+            "Grade Entry": render_not_giris_page,
+            "Course Performance Reports": render_rapor_page,
         }
     else:
         pages = {}
 
-    selected = st.sidebar.radio("Sayfalar", list(pages.keys()))
+    selected = st.sidebar.radio("Navigation", list(pages.keys()))
 
-    if st.sidebar.button("Cikis Yap"):
+    st.sidebar.divider()
+    if st.sidebar.button("Logout", use_container_width=True):
         del st.session_state["user"]
         st.rerun()
 
