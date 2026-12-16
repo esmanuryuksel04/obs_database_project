@@ -122,3 +122,94 @@ CREATE TABLE GRADES (
     CONSTRAINT CK_Grades_PassStatus
         CHECK (pass_status IN ('Passed', 'Failed'))
 );
+GO
+--MS SQL Server'da CREATE PROCEDURE üstteki başka bir SQL koduyla aynı pakette çalışamaz,
+--aralrına GO koy.
+
+CREATE OR ALTER PROCEDURE sp_add_student
+--Disaridan(Python'dan veya EXEC ie' verilecek parametreler
+  @email VARCHAR(100),
+  @password_hash VARCHAR(50),
+  @department_id INT,
+  @student_number INT,
+  @first_name VARCHAR(50),
+  @last_name VARCHAR(50),
+  @enrollment_year INT
+AS
+BEGIN
+   SET NOCOUNT ON;
+   BEGIN TRY
+      BEGIN TRANSACTION; -- ya hep ya hiç
+         INSERT INTO USERS(email, password_hash, role_)
+                   VALUES(@email, @password_hash, 'student');
+         --Az önce USERS'a otomatik verilen yeni user_id_ numarasını yakalar.
+         DECLARE @new_user_id INT = SCOPE_IDENTITY();
+         --YakalaN id ile STUDENTS tablosune profil eklenir
+         INSERT INTO STUDENTS (user_id_, department_id, student_number, first_name, last_name, enrollment_year)
+                    VALUES(@new_user_id, @department_id, @student_number, @first_name, @last_name, @enrollment_year);
+
+        COMMIT TRANSACTION; --kalıcı kaydetme
+
+   END TRY
+   BEGIN CATCH
+       --Açık bir transaction (@@TRANCOUNT > 0) olursa, başa dön
+       IF @@TRANCOUNT > 0 
+           ROLLBACK TRANSACTION;
+       THROW;
+   END CATCH;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE sp_add_instructor
+  @email VARCHAR(100),
+  @password_hash VARCHAR(50),
+  @department_id INT,
+  @title VARCHAR(50),
+  @first_name VARCHAR(50),
+  @last_name VARCHAR(50)
+AS
+BEGIN
+  SET NOCOUNT ON;
+  BEGIN TRY
+     BEGIN TRANSACTION;
+
+     INSERT INTO USERS(email, password_hash, role_)
+                 VALUES(@email, @password_hash, 'instructor');
+     DECLARE @new_user_id INT = SCOPE_IDENTITY();
+     INSERT INTO INSTRUCTORS(user_id_, department_id, title, first_name, last_name)
+                 VALUES(@new_user_id, @department_id, @title, @first_name, @last_name);
+     
+     COMMIT TRANSACTION;
+   END TRY
+   BEGIN CATCH
+       IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+       THROW;
+   END CATCH
+END;
+GO
+
+CREATE OR ALTER PROCEDURE sp_set_active_term
+  @term_id INT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  BEGIN TRY
+    BEGIN TRANSACTION;
+    
+    UPDATE TERMS SET is_active = 0
+    UPDATE TERMS SET is_active = 1 WHERE term_id = @term_id
+
+    COMMIT TRANSACTION;
+  END TRY
+  BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW
+  END CATCH
+END;
+
+
+
+--DROP PROCEDURE IF EXISTS sp_add_student
+--DROP PROCEDURE IF EXISTS sp_add_instructor
+--DROP PROCEDURE IF EXISTS sp_set_active_term
+

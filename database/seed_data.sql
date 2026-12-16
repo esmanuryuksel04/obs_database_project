@@ -1,5 +1,4 @@
 
-
     ------------------------------------------------
     -- 2. DEPARTMENTS
     ------------------------------------------------
@@ -22,7 +21,12 @@
     ('burak.test@uni.edu',  'hash_test', 'student'),
     ('deniz.test@uni.edu',  'hash_test', 'student'),
     ('ece.test@uni.edu',    'hash_test', 'student'),
-    ('kerem.test@uni.edu',  'hash_test', 'student');
+    ('kerem.test@uni.edu',  'hash_test', 'student'),
+    ('admin@uni.edu', 'hash_test', 'admin');
+
+    -- Admin hesabına giriş yapmak için yukarıya tekrardan komple taratmayın!
+     --INSERT INTO USERS (email, password_hash, role_) 
+          --VALUES ('admin@uni.edu', 'hash_test', 'admin');
 
     ------------------------------------------------
     -- 4. INSTRUCTORS
@@ -210,3 +214,15 @@
     (33, 48, 50, 49.20, 'FD', 'Failed'),
     (34, 80, 84, 82.40, 'BB', 'Passed'),
     (35, 90, 88, 88.80, 'BA', 'Passed');
+
+
+
+    select * from STUDENTS
+    SELECT * FROM USERS
+    SELECT * FROM INSTRUCTORS
+    SELECT * FROM TERMS
+    SELECT * FROM GRADES
+    SELECT * FROM ENROLLMENTS
+    SELECT * FROM DEPARTMENTS
+    SELECT * FROM COURSES
+    SELECT * FROM COURSE_OFFERINGS
