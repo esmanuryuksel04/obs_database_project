@@ -5,7 +5,7 @@ from modules.ders_kayit.page import render_ders_kayit_page
 from modules.not_giris.page import render_not_giris_page
 from modules.transkript.page import render_transkript_page, render_rapor_page
 
-st.set_page_config(page_title="OBS - Ogrenci Bilgi Sistemi", layout="wide")
+st.set_page_config(page_title="SIS - Student Information System", layout="wide")
 
 
 def login_user(email, password):
@@ -49,13 +49,13 @@ def login_user(email, password):
 
 
 def show_login_page():
-    st.title("Ogrenci Bilgi Sistemi (OBS)")
-    st.subheader("Giris Yap")
+    st.title("Student Information System (SIS)")
+    st.subheader("Sign In")
 
     with st.form("login_form"):
-        email = st.text_input("E-posta")
-        password = st.text_input("Sifre", type="password")
-        submitted = st.form_submit_button("Giris")
+        email = st.text_input("Email")
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Login")
 
     if submitted:
         try:
@@ -64,43 +64,43 @@ def show_login_page():
                 st.session_state["user"] = user
                 st.rerun()
             else:
-                st.error("E-posta veya sifre hatali.")
+                st.error("Invalid email or password.")
         except Exception as e:
-            st.error(f"Veritabani baglanti hatasi: {e}")
+            st.error(f"Database connection error: {e}")
 
 
-# ---- ANA AKIS ----
+# ---- MAIN FLOW ----
 if "user" not in st.session_state:
     show_login_page()
 else:
     user = st.session_state["user"]
     role = user["role"]
 
-    st.sidebar.title("OBS Menusu")
+    st.sidebar.title("SIS Menu")
     st.sidebar.write(f"**{user['full_name']}**")
-    st.sidebar.caption(f"Rol: {role.upper()}")
+    st.sidebar.caption(f"Role: {role.upper()}")
 
     if role == "admin":
         pages = {
-            "Admin Paneli": render_admin_page,
-            "Ders Basari Raporlari": render_rapor_page,
+            "Admin Panel": render_admin_page,
+            "Course Performance Reports": render_rapor_page,
         }
     elif role == "student":
         pages = {
-            "Ders Kayit": render_ders_kayit_page,
-            "Transkript & Notlarim": render_transkript_page,
+            "Course Registration": render_ders_kayit_page,
+            "Transcript & Grades": render_transkript_page,
         }
     elif role == "instructor":
         pages = {
-            "Not Girisi": render_not_giris_page,
-            "Ders Basari Raporlari": render_rapor_page,
+            "Grade Entry": render_not_giris_page,
+            "Course Performance Reports": render_rapor_page,
         }
     else:
         pages = {}
 
-    selected = st.sidebar.radio("Sayfalar", list(pages.keys()))
+    selected = st.sidebar.radio("Pages", list(pages.keys()))
 
-    if st.sidebar.button("Cikis Yap"):
+    if st.sidebar.button("Logout"):
         del st.session_state["user"]
         st.rerun()
 
