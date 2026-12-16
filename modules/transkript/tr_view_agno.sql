@@ -6,18 +6,20 @@ AS
 SELECT
     s.student_id,
     s.student_number,
-    s.full_name AS student_name,
+    s.first_name + ' ' + s.last_name AS student_name,
     d.department_name,
     t.term_id,
-    t.term_name,
+    t.academic_year,
+    t.semester,
     c.course_id,
     c.course_code,
     c.course_name,
     c.credits,
     c.ects,
+    e.status_ AS enrollment_status,
     g.midterm_score,
     g.final_score,
-    g.numeric_grade,
+    g.average_score,
     g.letter_grade,
     CASE g.letter_grade
         WHEN 'AA' THEN 4.00
@@ -31,25 +33,22 @@ SELECT
         WHEN 'FF' THEN 0.00
         ELSE NULL
     END AS grade_point,
-    CASE
-        WHEN g.letter_grade IN ('AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD') THEN 1
-        ELSE 0
+    CASE g.pass_status
+        WHEN 'Passed' THEN 1
+        WHEN 'Failed' THEN 0
+        ELSE NULL            -- not girilmemiş / bırakılmış
     END AS is_passed
 FROM dbo.STUDENTS s
-INNER JOIN dbo.DEPARTMENTS d
-    ON s.department_id = d.department_id
-INNER JOIN dbo.ENROLLMENTS e
-    ON s.student_id = e.student_id
-INNER JOIN dbo.TERMS t
-    ON e.term_id = t.term_id
-INNER JOIN dbo.COURSES c
-    ON e.course_id = c.course_id
-LEFT JOIN dbo.GRADES g
-    ON e.enrollment_id = g.enrollment_id;
+INNER JOIN dbo.DEPARTMENTS d       ON s.department_id = d.department_id
+INNER JOIN dbo.ENROLLMENTS e       ON s.student_id = e.student_id
+INNER JOIN dbo.COURSE_OFFERINGS o  ON e.offering_id = o.offering_id
+INNER JOIN dbo.TERMS t             ON o.term_id = t.term_id
+INNER JOIN dbo.COURSES c           ON o.course_id = c.course_id
+LEFT JOIN  dbo.GRADES g            ON e.enrollment_id = g.enrollment_id;
 GO
 
 -- ==========================================
--- 2. Öğrenci AGNO (GPA) Fonksiyonu
+-- 2. Öğrenci AGNO Fonksiyonu (AKTS ağırlıklı)
 -- ==========================================
 CREATE OR ALTER FUNCTION dbo.fn_calculate_agno
 (
@@ -60,22 +59,11 @@ AS
 BEGIN
     DECLARE @agno DECIMAL(4, 2);
 
-    ;WITH GradedCourses AS (
-        SELECT
-            vt.credits,
-            vt.grade_point
-        FROM dbo.vw_student_transcript vt
-        WHERE vt.student_id = @student_id
-          AND vt.grade_point IS NOT NULL
-          AND vt.letter_grade <> 'NA' -- varsa sınava girmediği/muaf dersleri hariç tutmak için
-    )
-    SELECT
-        @agno = CASE
-            WHEN SUM(credits) IS NULL OR SUM(credits) = 0 THEN 0.00
-            ELSE CAST(SUM(credits * grade_point) / SUM(credits) AS DECIMAL(4, 2))
-        END
-    FROM GradedCourses;
+    SELECT @agno = CAST(SUM(ects * grade_point) / SUM(ects) AS DECIMAL(4, 2))
+    FROM dbo.vw_student_transcript
+    WHERE student_id = @student_id
+      AND grade_point IS NOT NULL;
 
-    RETURN ISNULL(@agno, 0.00);
+    RETURN @agno;   -- notlu dersi yoksa NULL
 END;
 GO
