@@ -5,7 +5,11 @@ from modules.ders_kayit.page import render_ders_kayit_page
 from modules.not_giris.page import render_not_giris_page
 from modules.transkript.page import render_transkript_page, render_rapor_page
 
-st.set_page_config(page_title="SIS - Student Information System", layout="wide")
+st.set_page_config(
+    page_title="SIS - Student Information System",
+    page_icon="🎓",
+    layout="wide",
+)
 
 
 def login_user(email, password):
@@ -49,24 +53,36 @@ def login_user(email, password):
 
 
 def show_login_page():
-    st.title("Student Information System (SIS)")
-    st.subheader("Sign In")
+    st.markdown("<br>", unsafe_allow_html=True)
+    _, center_col, _ = st.columns([1, 1.2, 1])
 
-    with st.form("login_form"):
-        email = st.text_input("Email")
-        password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button("Login")
+    with center_col:
+        st.markdown("## 🎓 Student Information System")
+        st.caption("Academic Portal — Please sign in with your institutional credentials.")
 
-    if submitted:
-        try:
-            user = login_user(email.strip(), password)
-            if user:
-                st.session_state["user"] = user
-                st.rerun()
-            else:
-                st.error("Invalid email or password.")
-        except Exception as e:
-            st.error(f"Database connection error: {e}")
+        with st.form("login_form"):
+            email = st.text_input("Email", placeholder="name@uni.edu")
+            password = st.text_input("Password", type="password", placeholder="••••••••")
+            submitted = st.form_submit_button("Sign In", type="primary", use_container_width=True)
+
+        if submitted:
+            try:
+                user = login_user(email.strip(), password)
+                if user:
+                    st.session_state["user"] = user
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+            except Exception as e:
+                st.error(f"Database connection error: {e}")
+
+        with st.expander("Demo Accounts (Quick Reference)"):
+            st.markdown(
+                """
+                * **Instructor:** `ayse.yilmaz@uni.edu` (check `seed_data.sql` for password)
+                * **Student / Admin:** Use credentials defined in `database/seed_data.sql`
+                """
+            )
 
 
 # ---- MAIN FLOW ----
@@ -76,9 +92,19 @@ else:
     user = st.session_state["user"]
     role = user["role"]
 
-    st.sidebar.title("SIS Menu")
-    st.sidebar.write(f"**{user['full_name']}**")
-    st.sidebar.caption(f"Role: {role.upper()}")
+    role_badges = {
+        "admin": "🛠️ ADMINISTRATOR",
+        "instructor": "👨‍🏫 INSTRUCTOR",
+        "student": "🎓 STUDENT",
+    }
+
+    st.sidebar.title("🎓 SIS Portal")
+    st.sidebar.divider()
+    st.sidebar.markdown(f"### {user['full_name']}")
+    st.sidebar.caption(role_badges.get(role, role.upper()))
+    if user.get("student_number"):
+        st.sidebar.caption(f"Student No: **{user['student_number']}**")
+    st.sidebar.divider()
 
     if role == "admin":
         pages = {
@@ -98,9 +124,10 @@ else:
     else:
         pages = {}
 
-    selected = st.sidebar.radio("Pages", list(pages.keys()))
+    selected = st.sidebar.radio("Navigation", list(pages.keys()))
 
-    if st.sidebar.button("Logout"):
+    st.sidebar.divider()
+    if st.sidebar.button("Logout", use_container_width=True):
         del st.session_state["user"]
         st.rerun()
 
