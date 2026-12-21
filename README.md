@@ -119,31 +119,6 @@ erDiagram
 
 ---
 
-## 📸 Application Screenshots
-
-### 1. Login Portal
-![Login Page](screenshots/01_login.png)
-
-### 2. Administrator Dashboard
-| Departments | Terms & Active Term |
-| :---: | :---: |
-| ![Admin Departments](screenshots/02_admin_departments.png) | ![Admin Terms](screenshots/03_admin_terms.png) |
-
-| Course Catalog | Course Offerings |
-| :---: | :---: |
-| ![Admin Courses](screenshots/04_admin_courses.png) | ![Admin Offerings](screenshots/05_admin_offerings.png) |
-
-| Add Student & Instructor | Registered Users Roster |
-| :---: | :---: |
-| ![Admin User Forms](screenshots/06_admin_users_forms.png) | ![Admin User Lists](screenshots/07_admin_users_lists.jpg) |
-
-### 3. Student Portal (Course Registration & Transcript)
-| Courses Offered & Active Term ECTS | Add / My Courses / Drop |
-| :---: | :---: |
-| ![Student Registration](screenshots/08_student_registration_list.png) | ![Student Actions](screenshots/09_student_registration_actions.png) |
-
-![Student Transcript & CGPA](screenshots/10_student_transcript.png)
-
 ### 4. Instructor Portal (Grade Entry)
 | Enrolled Students & Class KPIs | Enter / Update Midterm & Final |
 | :---: | :---: |
