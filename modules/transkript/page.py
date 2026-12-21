@@ -39,6 +39,9 @@ def _prepare(df, column_names):
     """English headers and '-' for missing values (used for screen and CSV)."""
     return df.rename(columns=column_names).fillna("-")
 
+def _current_user():
+    """Logged-in user dict saved by app.py (keys: user_id, role, profile_id)."""
+    return st.session_state.get("user") or {}
 
 def _show_table(df, column_names):
     st.dataframe(_prepare(df, column_names), hide_index=True)
@@ -55,28 +58,22 @@ def _download_button(df, column_names, file_name, key):
         key=key,
     )
 
-def _resolve_student_id(role_, user_id_, key):
+def _resolve_student_id(user, key):
     """
-    student    -> own student_id (no selection box)
+    student    -> own student_id (saved at login as profile_id)
     instructor -> selection box: students enrolled in the instructor's courses
     admin      -> selection box: all students
     """
-    if user_id_ is None:
-        return None
-    user_id_ = int(user_id_)
+    role = user.get("role")
 
-    if role_ == "student":
-        students = get_students()
-        if students is None or students.empty:
-            return None
-        matched = students[students["user_id_"] == user_id_]
-        if matched.empty:
-            return None
-        return int(matched.iloc[0]["student_id"])
+    if role == "student":
+        return user.get("profile_id")
 
-    if role_ == "instructor":
-        students = get_instructor_students(user_id_)
-    elif role_ == "admin":
+    if role == "instructor":
+        if user.get("user_id") is None:
+            return None
+        students = get_instructor_students(user["user_id"])
+    elif role == "admin":
         students = get_students()
     else:
         return None
@@ -94,7 +91,6 @@ def _resolve_student_id(role_, user_id_, key):
         format_func=lambda sid: labels[sid],
         key=key,
     )
-
 
 def _show_student_transcript(student_id, download_key=None):
     """CGPA + transcript table of one student (optional CSV download)."""
@@ -114,16 +110,14 @@ def _show_student_transcript(student_id, download_key=None):
 
 
 def render_transkript_page():
-    st.header("Student Transcript")
+    st.header("Transcript & Grades")
 
-    user_id_ = st.session_state.get("user_id_")
-    role_ = st.session_state.get("role_")
-
-    if role_ not in VALID_ROLES:
+    user = _current_user()
+    if user.get("role") not in VALID_ROLES:
         st.warning("No valid role found.")
         return
 
-    student_id = _resolve_student_id(role_, user_id_, key="transcript_student_select")
+    student_id = _resolve_student_id(user, key="transcript_student_select")
     if student_id is None:
         st.info("No student record found to display.")
         return
@@ -132,12 +126,10 @@ def render_transkript_page():
 
 
 def render_rapor_page():
-    st.header("Reports and Statistics")
+    st.header("Course Performance Reports")
 
-    user_id_ = st.session_state.get("user_id_")
-    role_ = st.session_state.get("role_")
-
-    if role_ not in VALID_ROLES:
+    user = _current_user()
+    if user.get("role") not in VALID_ROLES:
         st.warning("No valid role found.")
         return
 
@@ -150,9 +142,11 @@ def render_rapor_page():
         _download_button(stats_df, STATS_COLUMNS, "course_statistics.csv", "stats_csv")
 
     st.subheader("Student-Based Transcript Report")
-    student_id = _resolve_student_id(role_, user_id_, key="report_student_select")
+    student_id = _resolve_student_id(user, key="report_student_select")
     if student_id is None:
         st.info("No student record found to display.")
         return
 
     _show_student_transcript(student_id, download_key="report_csv")
+
+    
