@@ -79,7 +79,7 @@ def show_login_page():
         with st.expander("Demo Accounts (Quick Reference)"):
             st.markdown(
                 """
-                * **Instructor:** `ayse.yilmaz@uni.edu` (check `seed_data.sql` for password)
+                * **Instructor:** `hoca.test@uni.edu` (check `seed_data.sql` for password)
                 * **Student / Admin:** Use credentials defined in `database/seed_data.sql`
                 """
             )
